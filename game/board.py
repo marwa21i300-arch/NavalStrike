@@ -1,15 +1,20 @@
 
 import random
 
+from game.ship import Ship
+
 
 class Board:
 
     def __init__(self):
+
         self.size = 10
+
         self.grid = [
             [None for _ in range(self.size)]
             for _ in range(self.size)
         ]
+
         self.ships = []
 
     def can_place_ship(self, row, col, ship_size, direction):
@@ -25,7 +30,7 @@ class Board:
                 r = row + i
                 c = col
 
-            if r >= self.size or c >= self.size:
+            if not (0 <= r < self.size and 0 <= c < self.size):
                 return None
 
             if self.grid[r][c] is not None:
@@ -38,7 +43,10 @@ class Board:
     def place_ship(self, ship, row, col, direction):
 
         positions = self.can_place_ship(
-            row, col, ship.size, direction
+            row,
+            col,
+            ship.size,
+            direction
         )
 
         if positions is None:
@@ -46,9 +54,12 @@ class Board:
 
         for r, c in positions:
             self.grid[r][c] = ship
-            ship.positions.append((r, c))
+
+        ship.positions = positions
+        ship.direction = direction
 
         self.ships.append(ship)
+
         return True
 
     def place_computer_ships(self):
@@ -65,9 +76,7 @@ class Board:
 
             ship = Ship(name, size)
 
-            placed = False
-
-            while not placed:
+            while True:
 
                 row = random.randint(0, 9)
                 col = random.randint(0, 9)
@@ -77,12 +86,10 @@ class Board:
                     "Vertical"
                 ])
 
-                placed = self.place_ship(
-                    ship, row, col, direction
-                )
-
-    def __init_ship_placeholder(self):
-        pass
-
-
-from game.ship import Ship
+                if self.place_ship(
+                    ship,
+                    row,
+                    col,
+                    direction
+                ):
+                    break

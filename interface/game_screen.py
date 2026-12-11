@@ -18,6 +18,7 @@ def show_game_screen(window, player, player_board):
     computer_attacked = set()
 
     game_over = False
+    player_turn = True
 
     heading = tk.Label(
         window,
@@ -28,7 +29,7 @@ def show_game_screen(window, player, player_board):
 
     status = tk.Label(
         window,
-        text=f"{player}, attack the computer's board!",
+        text=f"{player}'s turn — choose a target!",
         font=("Arial", 12, "bold")
     )
     status.pack(pady=5)
@@ -55,14 +56,21 @@ def show_game_screen(window, player, player_board):
     player_buttons = []
     computer_buttons = []
 
-    def disable_boards():
+    def disable_computer_board():
 
         for row in computer_buttons:
             for button in row:
                 button.config(state="disabled")
 
-    def check_winner(board):
+    def enable_computer_board():
 
+        for r in range(10):
+            for c in range(10):
+
+                if (r, c) not in player_attacked:
+                    computer_buttons[r][c].config(state="normal")
+
+    def check_winner(board):
         return all(ship.is_sunk() for ship in board.ships)
 
     # Display player's board
@@ -90,11 +98,14 @@ def show_game_screen(window, player, player_board):
 
         player_buttons.append(button_row)
 
-    # Computer attacks player's board
+    # Computer attack
 
     def computer_attack():
 
-        nonlocal game_over
+        nonlocal game_over, player_turn
+
+        if game_over:
+            return
 
         available_cells = [
             (r, c)
@@ -107,7 +118,6 @@ def show_game_screen(window, player, player_board):
             return
 
         row, col = random.choice(available_cells)
-
         computer_attacked.add((row, col))
 
         target = player_board.grid[row][col]
@@ -122,9 +132,7 @@ def show_game_screen(window, player, player_board):
                 disabledforeground="black"
             )
 
-            status.config(
-                text=f"Computer hit your {target.name}!"
-            )
+            status.config(text=f"Computer hit your {target.name}!")
 
         else:
 
@@ -139,25 +147,40 @@ def show_game_screen(window, player, player_board):
         if check_winner(player_board):
 
             game_over = True
-            disable_boards()
-
             status.config(text="Computer wins!")
+
+            disable_computer_board()
 
             messagebox.showinfo(
                 "Game Over",
                 "The computer destroyed all your ships!"
             )
 
-    # Player attacks computer's board
+            return
+
+        player_turn = True
+        enable_computer_board()
+
+        status.config(
+            text=f"{player}'s turn — choose a target!"
+        )
+
+    # Player attack
 
     def attack(row, col):
 
-        nonlocal game_over
+        nonlocal game_over, player_turn
 
-        if game_over or (row, col) in player_attacked:
+        if game_over or not player_turn:
             return
 
+        if (row, col) in player_attacked:
+            return
+
+        player_turn = False
         player_attacked.add((row, col))
+
+        disable_computer_board()
 
         target = computer_board.grid[row][col]
 
@@ -188,8 +211,6 @@ def show_game_screen(window, player, player_board):
         if check_winner(computer_board):
 
             game_over = True
-            disable_boards()
-
             status.config(text="You win!")
 
             messagebox.showinfo(
@@ -198,6 +219,8 @@ def show_game_screen(window, player, player_board):
             )
 
             return
+
+        status.config(text="Computer's turn...")
 
         window.after(700, computer_attack)
 
