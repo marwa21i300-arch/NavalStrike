@@ -1,9 +1,17 @@
-
 import tkinter as tk
 from tkinter import messagebox
 import random
 
 from game.board import Board
+
+NAVY = "#071A2F"
+PANEL = "#102B46"
+SEA = "#0B3555"
+CYAN = "#35C6D9"
+WHITE = "#F4F8FB"
+RED = "#EF6262"
+GRAY = "#A9B8C5"
+GOLD = "#FFC857"
 
 
 def show_game_screen(window, player, player_board):
@@ -16,59 +24,59 @@ def show_game_screen(window, player, player_board):
 
     player_attacked = set()
     computer_attacked = set()
-
     game_over = False
 
-    heading = tk.Label(
-        window,
-        text="NAVAL STRIKE - BATTLE",
-        font=("Arial", 22, "bold")
-    )
-    heading.pack(pady=10)
+    main = tk.Frame(window, bg=NAVY)
+    main.pack(expand=True, fill="both")
+
+    tk.Label(
+        main,
+        text="⚓ NAVAL STRIKE - BATTLE",
+        font=("Arial", 25, "bold"),
+        bg=NAVY,
+        fg=WHITE
+    ).pack(pady=15)
 
     status = tk.Label(
-        window,
-        text=f"{player}, attack the computer's board!",
-        font=("Arial", 12, "bold")
+        main,
+        text=f"{player}, select an enemy location!",
+        font=("Arial", 13, "bold"),
+        bg=NAVY,
+        fg=CYAN
     )
-    status.pack(pady=5)
+    status.pack(pady=10)
 
-    boards_frame = tk.Frame(window)
-    boards_frame.pack(pady=15)
+    boards = tk.Frame(main, bg=NAVY)
+    boards.pack(pady=15)
 
     player_frame = tk.LabelFrame(
-        boards_frame,
-        text=f"{player}'s Board",
-        padx=8,
-        pady=8
+        boards,
+        text=f"{player.upper()} - YOUR FLEET",
+        font=("Arial", 12, "bold"),
+        bg=PANEL,
+        fg=WHITE,
+        padx=10,
+        pady=10
     )
-    player_frame.pack(side="left", padx=10)
+    player_frame.pack(side="left", padx=15)
 
-    computer_frame = tk.LabelFrame(
-        boards_frame,
-        text="Computer's Board",
-        padx=8,
-        pady=8
+    enemy_frame = tk.LabelFrame(
+        boards,
+        text="ENEMY FLEET",
+        font=("Arial", 12, "bold"),
+        bg=PANEL,
+        fg=WHITE,
+        padx=10,
+        pady=10
     )
-    computer_frame.pack(side="left", padx=10)
+    enemy_frame.pack(side="left", padx=15)
 
     player_buttons = []
-    computer_buttons = []
+    enemy_buttons = []
 
-    def disable_boards():
-
-        for row in computer_buttons:
-            for button in row:
-                button.config(state="disabled")
-
-    def check_winner(board):
-
-        return all(ship.is_sunk() for ship in board.ships)
-
-    # Display player's board
+    # Player board
 
     for row in range(10):
-
         button_row = []
 
         for col in range(10):
@@ -77,37 +85,65 @@ def show_game_screen(window, player, player_board):
 
             button = tk.Button(
                 player_frame,
-                text="S" if cell is not None else " ",
-                width=2,
+                text="S" if cell is not None else "",
+                width=3,
                 height=1,
+                bg="#4FA3D1" if cell is not None else SEA,
+                fg=WHITE,
+                disabledforeground=WHITE,
                 state="disabled",
-                disabledforeground="black",
-                bg="lightblue" if cell is not None else "white"
+                relief="flat"
             )
 
-            button.grid(row=row, column=col, padx=1, pady=1)
+            button.grid(row=row, column=col, padx=2, pady=2)
             button_row.append(button)
 
         player_buttons.append(button_row)
 
-    # Computer attacks player's board
+    # Enemy board
+
+    def disable_enemy_board():
+        for row in enemy_buttons:
+            for button in row:
+                button.config(state="disabled")
+
+    def finish_game(winner):
+
+        nonlocal game_over
+        game_over = True
+        disable_enemy_board()
+
+        if winner == "player":
+            status.config(text="VICTORY! ENEMY FLEET DESTROYED")
+            messagebox.showinfo(
+                "VICTORY",
+                f"Congratulations, {player}! You won!"
+            )
+        else:
+            status.config(text="DEFEAT! YOUR FLEET WAS DESTROYED")
+            messagebox.showinfo(
+                "GAME OVER",
+                "The computer has won the battle."
+            )
 
     def computer_attack():
 
         nonlocal game_over
 
-        available_cells = [
+        if game_over:
+            return
+
+        available = [
             (r, c)
             for r in range(10)
             for c in range(10)
             if (r, c) not in computer_attacked
         ]
 
-        if not available_cells:
+        if not available:
             return
 
-        row, col = random.choice(available_cells)
-
+        row, col = random.choice(available)
         computer_attacked.add((row, col))
 
         target = player_board.grid[row][col]
@@ -118,37 +154,24 @@ def show_game_screen(window, player, player_board):
 
             player_buttons[row][col].config(
                 text="X",
-                bg="lightcoral",
-                disabledforeground="black"
+                bg=RED,
+                fg=WHITE
             )
 
-            status.config(
-                text=f"Computer hit your {target.name}!"
-            )
+            status.config(text="ENEMY HIT! YOUR SHIP IS DAMAGED")
 
         else:
 
             player_buttons[row][col].config(
                 text="O",
-                bg="lightgray",
-                disabledforeground="black"
+                bg=GRAY,
+                fg=NAVY
             )
 
-            status.config(text="Computer missed!")
+            status.config(text="ENEMY MISSED!")
 
-        if check_winner(player_board):
-
-            game_over = True
-            disable_boards()
-
-            status.config(text="Computer wins!")
-
-            messagebox.showinfo(
-                "Game Over",
-                "The computer destroyed all your ships!"
-            )
-
-    # Player attacks computer's board
+        if all(ship.is_sunk() for ship in player_board.ships):
+            finish_game("computer")
 
     def attack(row, col):
 
@@ -165,66 +188,80 @@ def show_game_screen(window, player, player_board):
 
             target.hits.append((row, col))
 
-            computer_buttons[row][col].config(
+            enemy_buttons[row][col].config(
                 text="X",
-                bg="lightcoral",
-                disabledforeground="black",
+                bg=RED,
+                fg=WHITE,
                 state="disabled"
             )
 
-            status.config(text="You hit a computer ship!")
+            status.config(text="DIRECT HIT! ENEMY SHIP DAMAGED")
 
         else:
 
-            computer_buttons[row][col].config(
+            enemy_buttons[row][col].config(
                 text="O",
-                bg="lightgray",
-                disabledforeground="black",
+                bg=GRAY,
+                fg=NAVY,
                 state="disabled"
             )
 
-            status.config(text="You missed!")
+            status.config(text="MISS! ENEMY SHIP NOT FOUND")
 
-        if check_winner(computer_board):
-
-            game_over = True
-            disable_boards()
-
-            status.config(text="You win!")
-
-            messagebox.showinfo(
-                "Game Over",
-                f"Congratulations, {player}! You defeated the computer."
-            )
-
+        if all(ship.is_sunk() for ship in computer_board.ships):
+            finish_game("player")
             return
 
         window.after(700, computer_attack)
 
-    # Display computer's hidden board
-
     for row in range(10):
-
         button_row = []
 
         for col in range(10):
 
             button = tk.Button(
-                computer_frame,
-                text=" ",
-                width=2,
+                enemy_frame,
+                text="",
+                width=3,
                 height=1,
+                bg=SEA,
+                fg=WHITE,
+                activebackground=CYAN,
+                relief="flat",
+                cursor="hand2",
                 command=lambda r=row, c=col: attack(r, c)
             )
 
-            button.grid(row=row, column=col, padx=1, pady=1)
+            button.grid(row=row, column=col, padx=2, pady=2)
             button_row.append(button)
 
-        computer_buttons.append(button_row)
+        enemy_buttons.append(button_row)
 
-    legend = tk.Label(
-        window,
-        text="S = Your ship     X = Hit     O = Miss",
-        font=("Arial", 10)
-    )
-    legend.pack(pady=10)
+    # Legend
+
+    legend = tk.Frame(main, bg=NAVY)
+    legend.pack(pady=15)
+
+    tk.Label(
+        legend,
+        text="S = SHIP",
+        bg=NAVY,
+        fg="#4FA3D1",
+        font=("Arial", 10, "bold")
+    ).pack(side="left", padx=12)
+
+    tk.Label(
+        legend,
+        text="X = HIT",
+        bg=NAVY,
+        fg=RED,
+        font=("Arial", 10, "bold")
+    ).pack(side="left", padx=12)
+
+    tk.Label(
+        legend,
+        text="O = MISS",
+        bg=NAVY,
+        fg=GRAY,
+        font=("Arial", 10, "bold")
+    ).pack(side="left", padx=12)

@@ -1,136 +1,106 @@
-
 import tkinter as tk
 from tkinter import messagebox
 from interface.player_setup import show_player_setup
 
-# Theme colours
-BG = "#071A2F"
-CARD = "#102B46"
+NAVY = "#071A2F"
+PANEL = "#102B46"
 CYAN = "#35C6D9"
 WHITE = "#F4F8FB"
 MUTED = "#A9BFD0"
+GOLD = "#FFC857"
 
 
-def create_menu(window):
-
-    # Clear previous screen
+def clear_screen(window):
     for widget in window.winfo_children():
         widget.destroy()
 
-    window.configure(bg=BG)
-    window.title("NAVAL STRIKE")
 
-    # Main heading
-    tk.Label(
-        window,
-        text="⚓ NAVAL STRIKE",
-        font=("Arial", 30, "bold"),
-        fg=CYAN,
-        bg=BG
-    ).pack(pady=(65, 10))
+def create_menu(window):
+    clear_screen(window)
+
+    container = tk.Frame(window, bg=NAVY)
+    container.pack(expand=True, fill="both")
 
     tk.Label(
-        window,
-        text="COMMAND THE OCEAN",
-        font=("Arial", 12, "bold"),
-        fg=WHITE,
-        bg=BG
+        container,
+        text="⚓",
+        font=("Arial", 55),
+        bg=NAVY,
+        fg=CYAN
+    ).pack(pady=(70, 10))
+
+    tk.Label(
+        container,
+        text="NAVAL STRIKE",
+        font=("Arial", 36, "bold"),
+        bg=NAVY,
+        fg=WHITE
     ).pack()
 
     tk.Label(
-        window,
-        text="Plan your strategy. Deploy your fleet. Win the battle.",
-        font=("Arial", 11),
-        fg=MUTED,
-        bg=BG
+        container,
+        text="COMMAND THE OCEAN. WIN THE BATTLE.",
+        font=("Arial", 11, "bold"),
+        bg=NAVY,
+        fg=CYAN
     ).pack(pady=12)
 
-    # Main card
-    card = tk.Frame(
-        window,
-        bg=CARD,
-        padx=55,
-        pady=35
-    )
-    card.pack(pady=30)
-
-    tk.Label(
-        card,
-        text="READY, CAPTAIN?",
-        font=("Arial", 19, "bold"),
-        fg=WHITE,
-        bg=CARD
-    ).pack(pady=(0, 20))
-
-    # Start button
-    start_button = tk.Button(
-        card,
-        text="START GAME",
-        font=("Arial", 12, "bold"),
-        width=23,
-        height=2,
+    tk.Frame(
+        container,
         bg=CYAN,
-        fg=BG,
-        activebackground="#20AABD",
+        height=2,
+        width=350
+    ).pack(pady=20)
+
+    tk.Button(
+        container,
+        text="START GAME",
+        font=("Arial", 13, "bold"),
+        bg=CYAN,
+        fg=NAVY,
+        width=24,
+        height=2,
         relief="flat",
         cursor="hand2",
         command=lambda: show_player_setup(window)
-    )
-    start_button.pack(pady=10)
+    ).pack(pady=12)
 
-    # Instructions
-    instructions_button = tk.Button(
-        card,
+    tk.Button(
+        container,
         text="HOW TO PLAY",
-        font=("Arial", 11, "bold"),
-        width=23,
-        height=2,
-        bg="#244866",
+        font=("Arial", 12, "bold"),
+        bg=PANEL,
         fg=WHITE,
-        activebackground="#315D7C",
+        width=24,
+        height=2,
         relief="flat",
         cursor="hand2",
-        command=lambda: show_instructions(window)
-    )
-    instructions_button.pack(pady=10)
+        command=lambda: messagebox.showinfo(
+            "How to Play",
+            "1. Enter your player name.\n"
+            "2. Place all five ships.\n"
+            "3. Attack the enemy grid.\n"
+            "4. Destroy all enemy ships to win!"
+        )
+    ).pack(pady=8)
 
-    # Exit
-    exit_button = tk.Button(
-        card,
+    tk.Button(
+        container,
         text="EXIT",
-        font=("Arial", 11, "bold"),
-        width=23,
-        height=2,
-        bg="#8D3945",
+        font=("Arial", 12, "bold"),
+        bg="#8B2635",
         fg=WHITE,
-        activebackground="#A84955",
+        width=24,
+        height=2,
         relief="flat",
         cursor="hand2",
         command=window.destroy
-    )
-    exit_button.pack(pady=10)
+    ).pack(pady=8)
 
     tk.Label(
-        window,
-        text="BATTLESHIP STRATEGY GAME",
+        container,
+        text="FINAL YEAR PROJECT | PYTHON + TKINTER",
         font=("Arial", 9),
-        fg=MUTED,
-        bg=BG
-    ).pack(side="bottom", pady=20)
-
-
-def show_instructions(window):
-
-    messagebox.showinfo(
-        "How to Play",
-        "NAVAL STRIKE - GAME INSTRUCTIONS\n\n"
-        "1. Enter your player name.\n"
-        "2. Place five ships on your board.\n"
-        "3. Select horizontal or vertical direction.\n"
-        "4. Start the battle.\n"
-        "5. Attack the computer's board.\n"
-        "6. Sink all enemy ships to win!\n\n"
-        "X = Hit\n"
-        "O = Miss\n"
-        "S = Ship"
-    )
+        bg=NAVY,
+        fg=MUTED
+    ).pack(side="bottom", pady=25)

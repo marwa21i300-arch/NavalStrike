@@ -1,13 +1,12 @@
-
 import tkinter as tk
 from interface.menu import create_menu
 
-window = tk.Tk()
+root = tk.Tk()
+root.title("NAVAL STRIKE")
+root.geometry("1120x780")
+root.minsize(980, 700)
+root.configure(bg="#071A2F")
 
-window.title("Naval Strike")
-window.geometry("850x750")
-window.resizable(False, False)
+create_menu(root)
 
-create_menu(window)
-
-window.mainloop()
+root.mainloop()
