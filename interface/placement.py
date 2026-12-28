@@ -1,3 +1,4 @@
+
 import tkinter as tk
 from tkinter import messagebox
 
@@ -10,7 +11,6 @@ PANEL = "#102B46"
 SEA = "#0B3555"
 CYAN = "#35C6D9"
 WHITE = "#F4F8FB"
-SHIP_BLUE = "#4FA3D1"
 
 SHIPS = [
     ("Carrier", 5),
@@ -19,6 +19,14 @@ SHIPS = [
     ("Submarine", 3),
     ("Destroyer", 2)
 ]
+
+SHIP_COLORS = {
+    "Carrier": "#F4B942",
+    "Battleship": "#E76F51",
+    "Cruiser": "#48CAE4",
+    "Submarine": "#9B5DE5",
+    "Destroyer": "#57CC99"
+}
 
 
 def show_placement(window, player):
@@ -29,7 +37,6 @@ def show_placement(window, player):
     player_board = Board()
     buttons = []
     current_ship = 0
-
     direction = tk.StringVar(value="Horizontal")
 
     main = tk.Frame(window, bg=NAVY)
@@ -83,6 +90,40 @@ def show_placement(window, player):
             activeforeground=CYAN
         ).pack(side="left", padx=8)
 
+    # Ship information legend
+    ship_info = tk.Frame(main, bg=PANEL)
+    ship_info.pack(pady=8)
+
+    for name, size in SHIPS:
+        color = SHIP_COLORS[name]
+
+        item = tk.Frame(ship_info, bg=PANEL)
+        item.pack(side="left", padx=8)
+
+        tk.Label(
+            item,
+            text="◆",
+            font=("Arial", 16, "bold"),
+            fg=color,
+            bg=PANEL
+        ).pack()
+
+        tk.Label(
+            item,
+            text=name,
+            font=("Arial", 8, "bold"),
+            fg=WHITE,
+            bg=PANEL
+        ).pack()
+
+        tk.Label(
+            item,
+            text=f"{size} CELLS",
+            font=("Arial", 7),
+            fg="#A9BFD0",
+            bg=PANEL
+        ).pack()
+
     board_frame = tk.Frame(main, bg=PANEL, padx=12, pady=12)
     board_frame.pack(pady=12)
 
@@ -106,21 +147,19 @@ def show_placement(window, player):
         if current_ship < len(SHIPS):
             name, size = SHIPS[current_ship]
             status.config(
-                text=f"PLACE {name.upper()}  |  {size} CELLS"
+                text=f"PLACE {name.upper()} | {size} CELLS"
             )
         else:
             status.config(text="ALL SHIPS DEPLOYED!")
             start_button.config(state="normal")
 
     def place_ship(row, col):
-
         nonlocal current_ship
 
         if current_ship >= len(SHIPS):
             return
 
         name, size = SHIPS[current_ship]
-
         ship = Ship(name, size)
 
         success = player_board.place_ship(
@@ -134,11 +173,35 @@ def show_placement(window, player):
             )
             return
 
-        for r, c in ship.positions:
+        # Display the ship with its colour and direction
+        ship_color = SHIP_COLORS[name]
+
+        for index, (r, c) in enumerate(ship.positions):
+
+            if direction.get() == "Horizontal":
+                if index == 0:
+                    symbol = "◀"
+                elif index == size - 1:
+                    symbol = "▶"
+                else:
+                    symbol = "◆"
+            else:
+                if index == 0:
+                    symbol = "▲"
+                elif index == size - 1:
+                    symbol = "▼"
+                else:
+                    symbol = "◆"
+
             buttons[r][c].config(
-                text="S",
-                bg=SHIP_BLUE,
-                fg=WHITE,
+                text=symbol,
+                bg=ship_color,
+                fg="#FFFFFF",
+                activebackground=ship_color,
+                disabledforeground="#FFFFFF",
+                font=("Arial", 12, "bold"),
+                relief="raised",
+                bd=2,
                 state="disabled"
             )
 
@@ -151,6 +214,7 @@ def show_placement(window, player):
                 "All five ships are ready for battle!"
             )
 
+    # Create the 10 x 10 board
     for row in range(10):
         button_row = []
 
