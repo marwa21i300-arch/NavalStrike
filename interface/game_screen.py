@@ -3,6 +3,7 @@ import tkinter as tk
 
 from game.board import Board
 from game.game_manager import GameManager
+from game.sound_manager import play_sound
 
 
 def show_game_screen(window, player, player_board):
@@ -128,6 +129,29 @@ def show_game_screen(window, player, player_board):
     player_buttons = []
     computer_buttons = []
 
+    # SOUND SETTINGS
+    # Approximate durations in milliseconds.
+    SOUND_DURATION = {
+        "miss": 550,
+        "attack": 500,
+        "sunk": 1200
+    }
+
+    def play_result_sound(result):
+
+        if result == "miss":
+            sound_name = "miss"
+
+        elif result == "sunk":
+            sound_name = "sunk"
+
+        else:
+            sound_name = "attack"
+
+        play_sound(sound_name)
+
+        return SOUND_DURATION[sound_name]
+
     def disable_computer_board():
         for row in computer_buttons:
             for button in row:
@@ -158,6 +182,11 @@ def show_game_screen(window, player, player_board):
 
     # GAME OVER SCREEN
     def show_game_over(winner):
+
+        if winner == player:
+            play_sound("victory")
+        else:
+            play_sound("defeat")
 
         for widget in window.winfo_children():
             widget.destroy()
@@ -257,6 +286,7 @@ def show_game_screen(window, player, player_board):
         target = manager.choose_computer_target()
 
         if target is None:
+            enable_computer_board()
             return
 
         row, col = target
@@ -264,6 +294,7 @@ def show_game_screen(window, player, player_board):
         result = manager.computer_attack(row, col)
 
         if not result["valid"]:
+            enable_computer_board()
             return
 
         show_attack_result(player_buttons[row][col], result)
@@ -282,14 +313,23 @@ def show_game_screen(window, player, player_board):
                 text=f"Computer hit your {result['ship']}!"
             )
 
+        # Play only the sound matching the result.
+        duration = play_result_sound(result["result"])
+
         if manager.game_over:
-            show_game_over(manager.winner)
+            window.after(
+                duration + 150,
+                lambda: show_game_over(manager.winner)
+            )
             return
 
-        enable_computer_board()
+        def restore_player_turn():
+            enable_computer_board()
+            status.config(
+                text=f"{player}'s turn — choose a target!"
+            )
 
-        if result["result"] != "sunk":
-            status.config(text=f"{player}'s turn — choose a target!")
+        window.after(duration + 150, restore_player_turn)
 
     # PLAYER ATTACK
     def attack(row, col):
@@ -299,8 +339,9 @@ def show_game_screen(window, player, player_board):
         if not result["valid"]:
             return
 
-        show_attack_result(computer_buttons[row][col], result)
         disable_computer_board()
+
+        show_attack_result(computer_buttons[row][col], result)
         update_progress()
 
         if result["result"] == "miss":
@@ -316,14 +357,23 @@ def show_game_screen(window, player, player_board):
                 text=f"You hit the computer's {result['ship']}!"
             )
 
+        # No sound for clicking.
+        # Play only the result sound.
+        duration = play_result_sound(result["result"])
+
         if manager.game_over:
-            show_game_over(manager.winner)
+            window.after(
+                duration + 150,
+                lambda: show_game_over(manager.winner)
+            )
             return
 
-        if result["result"] != "sunk":
-            status.config(text="Computer's turn...")
+        status.config(text="Computer's turn...")
 
-        window.after(700, computer_attack)
+        window.after(
+            duration + 150,
+            computer_attack
+        )
 
     # COMPUTER BOARD
     for row in range(10):
